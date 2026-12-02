@@ -25,7 +25,7 @@ window.mountStrongholdSkland = function ({ mode, blockReason, linkTo, directoryL
   const snapshots = all.filter(lineup => {
     const s = lineup?.skland;
     return s?.schemaVersion === 1 && (feed ? feed.isCurrent(s) :
-      s.seasonId === 'act3autochess' && s.versionId === 'V3_1' && s.phase === 1);
+      s.seasonId === 'act3autochess' && s.versionId === 'V3_1_1' && s.phase === 1);
   });
   form.hidden = false;
   status.hidden = false;
@@ -613,9 +613,13 @@ window.mountStrongholdSkland = function ({ mode, blockReason, linkTo, directoryL
       formatDate.format(new Date(record.lineup.skland.editedAt)) + '（UTC+8） · ' + message;
   }
 
-  function detailStatus(message) {
+  function detailStatus(message, guideId) {
     const top = make('div', 'skland-detail-top');
     top.append(returnToListLink());
+    if (guideId) {
+      top.append(actionLink('https://game.skland.com/arknights/stronghold-guide/detail?header=0&guideId=' + guideId,
+        '森空岛原文', true));
+    }
     const title = make('h2', '', '阵容详情');
     title.id = 'skland-detail-title';
     const feedback = make('p', 'skland-config', message);
@@ -648,7 +652,7 @@ window.mountStrongholdSkland = function ({ mode, blockReason, linkTo, directoryL
       const reason = error.message.startsWith('森空岛') || error.message.startsWith('此阵容')
         ? error.message : '在线详情暂不可用';
       if (fallback) snapshotStatus(fallback, reason + '，当前显示快照');
-      else detailStatus(reason + '。');
+      else detailStatus(reason + '。', id);
     }).finally(() => {
       if (detailRequest === controller) detailRequest = undefined;
     });

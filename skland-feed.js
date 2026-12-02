@@ -1,7 +1,7 @@
 (() => {
   const api = 'https://zonai.skland.com/web/v1/game/garrison/guide/';
   const seasonId = 'act3autochess';
-  const versionId = 'V3_1';
+  const versionId = 'V3_1_1';
   const phase = 1;
   const isCurrent = (value) => value?.seasonId === seasonId && value.versionId === versionId && value.phase === phase;
   let resources;
@@ -166,8 +166,12 @@
   async function loadDetail(id, signal) {
     const params = new URLSearchParams({ guideId: id, hostNeedEditing: 'true' });
     const [data, catalog] = await Promise.all([read('info?' + params, signal), loadResources()]);
+    const guide = data.guide?.guide;
+    if (guide?.guideId === id && guide.versionId && !isCurrent(guide)) {
+      throw new Error('此阵容属于旧版或其他序列，请到森空岛查看原文');
+    }
     const lineup = normalize(data.guide, catalog);
-    if (!lineup || lineup.skland.guideId !== id) throw new Error('此阵容的详情不再适用当前序列');
+    if (!lineup || lineup.skland.guideId !== id) throw new Error('此阵容已失效或暂不可预览');
     return { lineup, chars: catalog.chars, meta: presentation(data.guide) };
   }
 
